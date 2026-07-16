@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/misc";
 import { PriorityFlag } from "@/components/shared/status";
+import { OutlookMail } from "@/components/inbox/outlook-mail";
 import { notifications } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -37,25 +38,32 @@ export default function InboxPage() {
         }
       />
 
-      <Tabs defaultValue="all">
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          {groups.map((g) => (
-            <TabsTrigger key={g} value={g}>
-              {groupMeta[g].label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="all">
+            <TabsList>
+              <TabsTrigger value="all">All</TabsTrigger>
+              {groups.map((g) => (
+                <TabsTrigger key={g} value={g}>
+                  {groupMeta[g].label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-        <TabsContent value="all" className="mt-4">
-          <NotifList items={items} onRead={markRead} />
-        </TabsContent>
-        {groups.map((g) => (
-          <TabsContent key={g} value={g} className="mt-4">
-            <NotifList items={items.filter((n) => n.group === g)} onRead={markRead} />
-          </TabsContent>
-        ))}
-      </Tabs>
+            <TabsContent value="all" className="mt-4">
+              <NotifList items={items} onRead={markRead} />
+            </TabsContent>
+            {groups.map((g) => (
+              <TabsContent key={g} value={g} className="mt-4">
+                <NotifList items={items.filter((n) => n.group === g)} onRead={markRead} />
+              </TabsContent>
+            ))}
+          </Tabs>
+        </div>
+        <div>
+          <OutlookMail />
+        </div>
+      </div>
     </div>
   );
 }

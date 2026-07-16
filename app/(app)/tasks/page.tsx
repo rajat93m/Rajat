@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Paperclip,
   CalendarDays,
+  Check,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,15 +22,20 @@ import {
   TaskStatusBadge,
   taskStatusMeta,
 } from "@/components/shared/status";
-import { tasks, personById, projectById } from "@/lib/data";
+import { personById, projectById } from "@/lib/data";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { cn } from "@/lib/utils";
 import type { TaskStatus } from "@/lib/types";
-import { useApp } from "@/components/app-store";
 
 const BOARD: TaskStatus[] = ["todo", "in_progress", "waiting", "review", "done"];
 
 export default function TasksPage() {
-  const { openQuickAdd } = useApp();
+  const { tasks, toggleDone, openTask, addTask } = useWorkspace();
+
+  const newInColumn = (status: TaskStatus) => {
+    const t = addTask({ title: "New task", status });
+    openTask(t.id);
+  };
 
   return (
     <div className="space-y-5">
@@ -38,7 +44,7 @@ export default function TasksPage() {
         description="Powerful, keyboard-first task management."
         icon={CheckSquare}
         actions={
-          <Button size="sm" className="gap-1.5" onClick={() => openQuickAdd("task")}>
+          <Button size="sm" className="gap-1.5" onClick={() => newInColumn("todo")}>
             <Plus className="h-4 w-4" /> New Task
             <kbd className="ml-1 rounded border border-primary-foreground/30 px-1 text-[10px]">N</kbd>
           </Button>
@@ -77,7 +83,10 @@ export default function TasksPage() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
                         >
-                          <Card className="cursor-pointer transition-all hover:border-primary/40 hover:shadow-md">
+                          <Card
+                            onClick={() => openTask(t.id)}
+                            className="cursor-pointer transition-all hover:border-primary/40 hover:shadow-md"
+                          >
                             <CardContent className="p-3.5">
                               {project && (
                                 <div className="mb-1.5 flex items-center gap-1.5">
@@ -118,7 +127,7 @@ export default function TasksPage() {
                       );
                     })}
                     <button
-                      onClick={() => openQuickAdd("task")}
+                      onClick={() => newInColumn(status)}
                       className="flex w-full items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground hover:border-primary/40 hover:text-foreground"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add task
@@ -135,9 +144,28 @@ export default function TasksPage() {
           <Card>
             <CardContent className="divide-y divide-border p-0">
               {tasks.map((t) => (
-                <div key={t.id} className="group flex items-center gap-3 px-4 py-3 hover:bg-secondary/30">
-                  <button className="h-4 w-4 shrink-0 rounded-full border-2 border-muted-foreground/40 group-hover:border-primary" />
-                  <span className="flex-1 truncate text-sm font-medium">{t.title}</span>
+                <div
+                  key={t.id}
+                  onClick={() => openTask(t.id)}
+                  className="group flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-secondary/30"
+                >
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleDone(t.id);
+                    }}
+                    className={cn(
+                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
+                      t.status === "done"
+                        ? "border-success bg-success text-white"
+                        : "border-muted-foreground/40 group-hover:border-primary"
+                    )}
+                  >
+                    {t.status === "done" && <Check className="h-2.5 w-2.5" />}
+                  </button>
+                  <span className={cn("flex-1 truncate text-sm font-medium", t.status === "done" && "text-muted-foreground line-through")}>
+                    {t.title}
+                  </span>
                   {t.projectId && (
                     <span className="hidden text-xs text-muted-foreground sm:inline">
                       {projectById(t.projectId)?.key}
@@ -169,7 +197,11 @@ export default function TasksPage() {
                 </thead>
                 <tbody>
                   {tasks.map((t) => (
-                    <tr key={t.id} className="border-b border-border/60 hover:bg-secondary/30">
+                    <tr
+                      key={t.id}
+                      onClick={() => openTask(t.id)}
+                      className="cursor-pointer border-b border-border/60 hover:bg-secondary/30"
+                    >
                       <td className="px-4 py-3 font-medium">{t.title}</td>
                       <td className="px-4 py-3"><TaskStatusBadge status={t.status} /></td>
                       <td className="px-4 py-3"><PriorityFlag priority={t.priority} /></td>

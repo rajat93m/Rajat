@@ -28,14 +28,15 @@ import {
 import {
   projectById,
   personById,
-  tasks as allTasks,
   meetings as allMeetings,
   docs as allDocs,
 } from "@/lib/data";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function ProjectDetailPage() {
   const params = useParams();
+  const { tasks: allTasks, openTask } = useWorkspace();
   const project = projectById(params.id as string);
   if (!project) return notFound();
 
@@ -240,7 +241,11 @@ export default function ProjectDetailPage() {
             <CardContent className="divide-y divide-border p-0">
               {projectTasks.length ? (
                 projectTasks.map((t) => (
-                  <div key={t.id} className="flex items-center gap-3 px-4 py-3">
+                  <div
+                    key={t.id}
+                    onClick={() => openTask(t.id)}
+                    className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-secondary/30"
+                  >
                     <Circle className="h-4 w-4 text-muted-foreground/50" />
                     <span className="flex-1 text-sm font-medium">{t.title}</span>
                     <PriorityFlag priority={t.priority} showLabel={false} />

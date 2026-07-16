@@ -34,14 +34,22 @@ import {
   businessKpis,
   revenueTrend,
   projects,
-  tasks,
   meetings,
   docs,
   files,
   activity,
   personById,
 } from "@/lib/data";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { cn } from "@/lib/utils";
+import type { Task } from "@/lib/types";
+
+const PRIORITY_WEIGHT: Record<string, number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -53,7 +61,16 @@ const fade = {
 };
 
 export default function DashboardPage() {
-  const dueToday = tasks.filter((t) => t.dueDate === "2026-07-16" && t.status !== "done");
+  const { tasks } = useWorkspace();
+  const open = tasks.filter((t) => t.status !== "done" && t.status !== "cancelled");
+  // Top priorities: highest-priority open work first, then by due date.
+  const dueToday = [...open]
+    .sort(
+      (a, b) =>
+        (PRIORITY_WEIGHT[a.priority] ?? 9) - (PRIORITY_WEIGHT[b.priority] ?? 9) ||
+        (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")
+    )
+    .slice(0, 6);
   const overdue = tasks.filter((t) => t.dueDate === "2026-07-15" && t.status !== "done");
   const waiting = tasks.filter((t) => t.status === "waiting");
   const pinnedProjects = projects.filter((p) => p.pinned);
@@ -409,12 +426,31 @@ export default function DashboardPage() {
   );
 }
 
-function TaskRow({ task }: { task: (typeof tasks)[number] }) {
+function TaskRow({ task }: { task: Task }) {
+  const { toggleDone, openTask } = useWorkspace();
   return (
-    <div className="group flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-secondary/40">
-      <button className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/40 transition-colors group-hover:border-primary" />
+    <div
+      onClick={() => openTask(task.id)}
+      className="group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-secondary/40"
+    >
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleDone(task.id);
+        }}
+        className={cn(
+          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+          task.status === "done"
+            ? "border-success bg-success text-white"
+            : "border-muted-foreground/40 group-hover:border-primary"
+        )}
+      >
+        {task.status === "done" && <CheckCircle2 className="h-2.5 w-2.5" />}
+      </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{task.title}</p>
+        <p className={cn("truncate text-sm font-medium", task.status === "done" && "text-muted-foreground line-through")}>
+          {task.title}
+        </p>
       </div>
       <PriorityFlag priority={task.priority} showLabel={false} />
       {task.aiSuggestion && (

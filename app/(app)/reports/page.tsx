@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AreaTrend, MiniBars, DonutChart } from "@/components/charts";
+import { LiveAnalytics } from "@/components/reports/live-analytics";
 import { revenueTrend, workloadData, tasks, projects } from "@/lib/data";
 
 const taskStatusData = [
@@ -38,6 +39,8 @@ export default function ReportsPage() {
           </div>
         }
       />
+
+      <LiveAnalytics />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[

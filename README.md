@@ -16,6 +16,24 @@ Apple · Stripe** — modern, minimal, fast, dark-mode-first.
 A **fully working, production-building foundation** that establishes the
 architecture and design system for the complete vision.
 
+### Your data is real & persistent
+- **Tasks are yours to operate** — create, edit, prioritize, complete, add
+  subtasks, set due dates and projects. Everything **persists** across reloads
+  (localStorage today; swap for a DB/API without touching the UI).
+- **Full task editor drawer** — click any task anywhere (Dashboard, Tasks, My
+  Work, Projects, ⌘K) to edit it in place.
+- **Quick Add creates real tasks** with lightweight natural-language parsing
+  (say "urgent" → Critical, "tomorrow" → due date).
+
+### Connected — one window for the business
+- **Outlook (Microsoft 365)** — real email in your Inbox and calendar events in
+  your Calendar, via Microsoft Graph (app-only). Lights up when credentials are set.
+- **Shopify** — live shop, recent orders and sales snapshot on Reports.
+- **Polar Analytics** — your e-commerce metrics alongside Shopify.
+- **Weather** — live via Open-Meteo (no key needed).
+- Every integration **fails soft**: no credentials → the view keeps working with
+  your workspace data, never an error.
+
 ### Core experience
 - **Premium collapsible sidebar** (icon-only mode) with all 17 sections, grouped
   and animated.

@@ -17,17 +17,23 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useApp } from "@/components/app-store";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { navItems } from "@/lib/nav";
-import { projects, tasks, docs, people, companies } from "@/lib/data";
+import { projects, docs, people, companies } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 export function CommandPalette() {
   const { commandOpen, setCommandOpen, openQuickAdd } = useApp();
+  const { tasks, openTask } = useWorkspace();
   const router = useRouter();
 
   const go = (href: string) => {
     setCommandOpen(false);
     router.push(href);
+  };
+  const goTask = (id: string) => {
+    setCommandOpen(false);
+    openTask(id);
   };
   const run = (fn: () => void) => {
     setCommandOpen(false);
@@ -127,8 +133,8 @@ export function CommandPalette() {
                 </Command.Group>
 
                 <Command.Group heading="Tasks">
-                  {tasks.slice(0, 6).map((t) => (
-                    <Item key={t.id} onSelect={() => go("/tasks")}>
+                  {tasks.slice(0, 8).map((t) => (
+                    <Item key={t.id} onSelect={() => goTask(t.id)}>
                       <span className="text-muted-foreground">☑</span>
                       <span className="truncate">{t.title}</span>
                     </Item>

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "@/components/app-store";
+import { WorkspaceProvider } from "@/lib/store/workspace-store";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -42,7 +43,9 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <AppProvider>{children}</AppProvider>
+          <AppProvider>
+            <WorkspaceProvider>{children}</WorkspaceProvider>
+          </AppProvider>
         </ThemeProvider>
       </body>
     </html>

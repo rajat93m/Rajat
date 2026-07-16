@@ -15,10 +15,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress, Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/misc";
 import { PriorityFlag, TaskStatusBadge } from "@/components/shared/status";
-import { tasks, projectById, CURRENT_USER_ID } from "@/lib/data";
+import { projectById, CURRENT_USER_ID } from "@/lib/data";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { cn } from "@/lib/utils";
+import type { Task } from "@/lib/types";
 
 export default function MyWorkPage() {
+  const { tasks } = useWorkspace();
   const [running, setRunning] = React.useState(false);
   const [seconds, setSeconds] = React.useState(1_530); // 25:30
 
@@ -124,7 +127,8 @@ export default function MyWorkPage() {
   );
 }
 
-function TaskList({ items }: { items: typeof tasks }) {
+function TaskList({ items }: { items: Task[] }) {
+  const { toggleDone, openTask } = useWorkspace();
   if (!items.length)
     return (
       <Card>
@@ -140,8 +144,16 @@ function TaskList({ items }: { items: typeof tasks }) {
           const project = t.projectId ? projectById(t.projectId) : null;
           const done = t.status === "done";
           return (
-            <div key={t.id} className="group flex items-center gap-3 px-4 py-3 hover:bg-secondary/30">
+            <div
+              key={t.id}
+              onClick={() => openTask(t.id)}
+              className="group flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-secondary/30"
+            >
               <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleDone(t.id);
+                }}
                 className={cn(
                   "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
                   done ? "border-success bg-success text-white" : "border-muted-foreground/40 group-hover:border-primary"

@@ -85,7 +85,7 @@ export const providers: Provider[] = [
     category: "Productivity",
     icon: "🟧",
     auth: "oauth2",
-    envVars: ["MS_CLIENT_ID", "MS_CLIENT_SECRET", "MS_TENANT_ID"],
+    envVars: ["MS_CLIENT_ID", "MS_CLIENT_SECRET", "MS_TENANT_ID", "MS_USER_EMAIL"],
     authorizeUrl:
       "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
     scopes: ["Calendars.Read", "Mail.Read", "Files.Read.All", "User.Read"],
@@ -95,7 +95,7 @@ export const providers: Provider[] = [
       { scope: "files.read", label: "SharePoint / OneDrive" },
     ],
     docsUrl: "https://learn.microsoft.com/en-us/graph/",
-    adapter: "planned",
+    adapter: "live",
   },
   {
     id: "slack",
@@ -126,7 +126,20 @@ export const providers: Provider[] = [
       { scope: "customers.read", label: "Customers" },
     ],
     docsUrl: "https://shopify.dev/docs/api/admin",
-    adapter: "planned",
+    adapter: "live",
+  },
+  {
+    id: "polar",
+    name: "Polar Analytics",
+    category: "Analytics",
+    icon: "📊",
+    auth: "api_key",
+    envVars: ["POLAR_API_KEY", "POLAR_API_URL"],
+    capabilities: [
+      { scope: "metrics.read", label: "E-commerce metrics" },
+    ],
+    docsUrl: "https://www.polaranalytics.com/",
+    adapter: "live",
   },
   {
     id: "hubspot",

@@ -2,6 +2,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar, MobileNav } from "@/components/layout/topbar";
 import { CommandPalette } from "@/components/command-palette";
 import { QuickAddButton, QuickAddModal } from "@/components/quick-add";
+import { TaskDrawer } from "@/components/task-drawer";
 
 export default function AppLayout({
   children,
@@ -25,6 +26,7 @@ export default function AppLayout({
       <CommandPalette />
       <QuickAddButton />
       <QuickAddModal />
+      <TaskDrawer />
     </div>
   );
 }

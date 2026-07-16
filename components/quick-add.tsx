@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useApp } from "@/components/app-store";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ export function QuickAddButton() {
 
 export function QuickAddModal() {
   const { quickAddOpen, quickAddType, closeQuickAdd } = useApp();
+  const { addTask, openTask } = useWorkspace();
   const [type, setType] = React.useState("task");
   const [title, setTitle] = React.useState("");
   const [submitted, setSubmitted] = React.useState(false);
@@ -66,6 +68,32 @@ export function QuickAddModal() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+
+    if (type === "task") {
+      // Lightweight natural-language parsing for priority & due date.
+      const raw = title.trim();
+      const lower = raw.toLowerCase();
+      let priority: "critical" | "high" | "medium" | "low" | undefined;
+      if (/\b(urgent|asap|critical|!!)\b/.test(lower)) priority = "critical";
+      else if (/\b(important|high|!)\b/.test(lower)) priority = "high";
+
+      let dueDate: string | undefined;
+      const iso = (d: Date) => d.toISOString().slice(0, 10);
+      const now = new Date();
+      if (/\btoday\b/.test(lower)) dueDate = iso(now);
+      else if (/\btomorrow\b/.test(lower)) {
+        const t = new Date(now);
+        t.setDate(t.getDate() + 1);
+        dueDate = iso(t);
+      }
+
+      const created = addTask({ title: raw, priority, dueDate });
+      closeQuickAdd();
+      // Open the new task so it can be prioritized/detailed immediately.
+      setTimeout(() => openTask(created.id), 120);
+      return;
+    }
+
     setSubmitted(true);
     setTimeout(() => closeQuickAdd(), 900);
   };

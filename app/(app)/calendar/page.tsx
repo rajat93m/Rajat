@@ -6,9 +6,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
-import { meetings, tasks, projectById } from "@/lib/data";
+import { meetings, projectById } from "@/lib/data";
+import { useWorkspace } from "@/lib/store/workspace-store";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/app-store";
+import type { Task } from "@/lib/types";
 
 // July 2026: July 1 is a Wednesday.
 const YEAR = 2026;
@@ -24,7 +26,7 @@ interface DayEvent {
   color?: string;
 }
 
-function eventsForDay(day: number): DayEvent[] {
+function eventsForDay(day: number, tasks: Task[]): DayEvent[] {
   const iso = `2026-07-${String(day).padStart(2, "0")}`;
   const evs: DayEvent[] = [];
   meetings
@@ -42,8 +44,27 @@ function eventsForDay(day: number): DayEvent[] {
   return evs;
 }
 
+interface LiveEvent {
+  id: string;
+  title: string;
+  start: string;
+  location: string;
+}
+
 export default function CalendarPage() {
   const { openQuickAdd } = useApp();
+  const { tasks } = useWorkspace();
+  const [outlook, setOutlook] = React.useState<{ connected: boolean; events: LiveEvent[] }>({
+    connected: false,
+    events: [],
+  });
+
+  React.useEffect(() => {
+    fetch("/api/outlook/events")
+      .then((r) => r.json())
+      .then((d) => setOutlook({ connected: d.connected, events: d.events ?? [] }))
+      .catch(() => {});
+  }, []);
   const cells: (number | null)[] = [];
   for (let i = 0; i < FIRST_WEEKDAY; i++) cells.push(null);
   for (let d = 1; d <= DAYS_IN_MONTH; d++) cells.push(d);
@@ -93,7 +114,7 @@ export default function CalendarPage() {
                 </div>
               ))}
               {cells.map((day, i) => {
-                const evs = day ? eventsForDay(day) : [];
+                const evs = day ? eventsForDay(day, tasks) : [];
                 const isToday = day === TODAY;
                 return (
                   <div
@@ -151,6 +172,31 @@ export default function CalendarPage() {
         <Card>
           <CardContent className="p-4">
             <h3 className="mb-3 font-semibold">Upcoming</h3>
+
+            {outlook.connected && outlook.events.length > 0 && (
+              <div className="mb-4 space-y-2 rounded-lg border border-primary/20 bg-primary/[0.04] p-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success" /> From Outlook · live
+                </p>
+                {outlook.events.slice(0, 4).map((e) => (
+                  <div key={e.id} className="text-sm">
+                    <p className="truncate font-medium">{e.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {e.start
+                        ? new Date(e.start).toLocaleString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })
+                        : ""}{" "}
+                      {e.location && `· ${e.location}`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="space-y-3">
               {upcoming.map((m) => (
                 <div key={m.id} className="flex gap-3">
@@ -175,10 +221,16 @@ export default function CalendarPage() {
               <p className="text-xs font-medium">Connected calendars</p>
               <div className="mt-2 space-y-1.5 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-success" /> Google Calendar
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground/40" /> Google Calendar
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-success" /> Outlook
+                  <span
+                    className={cn(
+                      "h-2 w-2 rounded-full",
+                      outlook.connected ? "bg-success" : "bg-muted-foreground/40"
+                    )}
+                  />
+                  Outlook {outlook.connected ? "· connected" : "· not connected"}
                 </div>
               </div>
             </div>
