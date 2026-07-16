@@ -18,9 +18,19 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nucleus — Business OS",
+  title: {
+    default: "Nucleus — Business OS",
+    template: "%s · Nucleus",
+  },
   description:
     "An AI-powered Business Operating System. Run your entire business from one place.",
+  applicationName: "Nucleus",
+  appleWebApp: {
+    capable: true,
+    title: "Nucleus",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
