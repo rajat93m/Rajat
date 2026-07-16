@@ -6,7 +6,7 @@ import { Settings as SettingsIcon, Moon, Sun, Check, Sparkles } from "lucide-rea
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/misc";
-import { integrations } from "@/lib/data";
+import { IntegrationsPanel } from "@/components/settings/integrations-panel";
 import { cn } from "@/lib/utils";
 
 const ACCENTS = [
@@ -129,31 +129,9 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
 
-        {/* Integrations */}
+        {/* Integrations — live status from /api/integrations */}
         <TabsContent value="integrations" className="mt-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {integrations.map((intg) => (
-              <Card key={intg.name} className="transition-colors hover:border-primary/30">
-                <CardContent className="flex items-center gap-3 p-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-lg">
-                    {intg.icon}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{intg.name}</p>
-                    <p className="text-xs text-muted-foreground">{intg.category}</p>
-                  </div>
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-[10px] font-medium",
-                      intg.connected ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground"
-                    )}
-                  >
-                    {intg.connected ? "Connected" : "Connect"}
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <IntegrationsPanel />
         </TabsContent>
 
         {/* Keyboard */}

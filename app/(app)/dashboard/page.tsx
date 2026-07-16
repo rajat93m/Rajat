@@ -28,6 +28,7 @@ import {
   ProjectStatusBadge,
 } from "@/components/shared/status";
 import { AreaTrend } from "@/components/charts";
+import { WeatherWidget } from "@/components/dashboard/weather";
 import {
   morningBrief,
   businessKpis,
@@ -287,17 +288,8 @@ export default function DashboardPage() {
 
         {/* Right rail */}
         <div className="space-y-4">
-          {/* Weather + date */}
-          <Card className="overflow-hidden">
-            <CardContent className="flex items-center justify-between p-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Dubai, UAE</p>
-                <p className="text-2xl font-semibold">38°</p>
-                <p className="text-xs text-muted-foreground">Sunny · H:41° L:31°</p>
-              </div>
-              <Sun className="h-12 w-12 text-amber-400" />
-            </CardContent>
-          </Card>
+          {/* Weather — live via /api/weather (Open-Meteo) */}
+          <WeatherWidget />
 
           {/* Today's schedule */}
           <Card>

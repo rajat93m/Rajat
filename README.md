@@ -84,9 +84,46 @@ single source of truth, ready to swap the mock `lib/data.ts` for a real API.
 ## 🚀 Getting started
 ```bash
 npm install
-npm run dev     # http://localhost:3000  (redirects to /dashboard)
-npm run build   # production build
+cp .env.example .env.local   # optional — fill in any integration credentials
+npm run dev                  # http://localhost:3000  (redirects to /dashboard)
+npm run build                # production build
 ```
+
+## ☁️ Deploy (2-minute live preview on phone/tablet)
+
+Nucleus is a zero-config Next.js app — deploy it straight from this branch:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/rajat93m/Rajat/tree/claude/ai-business-os-design-wqq0zc)
+
+**Or manually:**
+1. Go to [vercel.com/new](https://vercel.com/new) and import `rajat93m/Rajat`.
+2. Select the branch `claude/ai-business-os-design-wqq0zc`.
+3. Click **Deploy** — Next.js is auto-detected, no configuration needed.
+4. (Optional) add integration credentials from `.env.example` under
+   **Project → Settings → Environment Variables**.
+
+You'll get a shareable `*.vercel.app` URL that works on any device. The live
+weather widget starts returning real data immediately once deployed.
+
+## 🔌 Integrations
+
+The integration layer is real and extensible:
+
+- **`lib/integrations/registry.ts`** — a typed provider catalog. Each entry
+  declares its auth type (`oauth2` / `api_key` / `none`), required env vars,
+  scopes and capabilities. Add a provider here and it appears everywhere.
+- **`GET /api/integrations`** — reports each provider's **live** connection
+  status, derived from which credentials are present in the environment (never
+  exposing secret values).
+- **`GET /api/integrations/[id]/connect`** — starts the flow: OAuth providers
+  302-redirect to their authorize URL; unconfigured ones return the exact env
+  vars to set.
+- **`GET /api/weather`** — a fully-working reference integration (Open-Meteo,
+  no key) that powers the dashboard widget, with graceful fallback.
+- **Settings → Integrations** reads this API and reflects reality.
+
+Set the relevant vars from `.env.example` to connect Google, Microsoft 365,
+Slack, Shopify, HubSpot, GitHub, FedEx, OpenAI or Claude.
 
 ## 🗺 Roadmap (next layers)
 - Persistence layer + real auth; swap mock data for API/DB
