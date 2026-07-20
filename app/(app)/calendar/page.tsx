@@ -10,6 +10,7 @@ import { meetings, projectById } from "@/lib/data";
 import { useWorkspace } from "@/lib/store/workspace-store";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/app-store";
+import { useOutlook, graphGet } from "@/components/integrations/outlook";
 import type { Task } from "@/lib/types";
 
 // July 2026: July 1 is a Wednesday.
@@ -54,17 +55,38 @@ interface LiveEvent {
 export default function CalendarPage() {
   const { openQuickAdd } = useApp();
   const { tasks } = useWorkspace();
-  const [outlook, setOutlook] = React.useState<{ connected: boolean; events: LiveEvent[] }>({
-    connected: false,
-    events: [],
-  });
+  const { configured, account, signIn, getToken } = useOutlook();
+  const [events, setEvents] = React.useState<LiveEvent[]>([]);
 
   React.useEffect(() => {
-    fetch("/api/outlook/events")
-      .then((r) => r.json())
-      .then((d) => setOutlook({ connected: d.connected, events: d.events ?? [] }))
-      .catch(() => {});
-  }, []);
+    if (!account) {
+      setEvents([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const token = await getToken();
+      if (!token) return;
+      const data = await graphGet<{ value: any[] }>(
+        token,
+        "/me/events?$top=10&$select=subject,start,end,location&$orderby=start/dateTime"
+      );
+      if (cancelled) return;
+      setEvents(
+        (data?.value ?? []).map((e) => ({
+          id: e.id,
+          title: e.subject ?? "(no title)",
+          start: e.start?.dateTime ?? "",
+          location: e.location?.displayName ?? "",
+        }))
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [account, getToken]);
+
+  const outlook = { connected: Boolean(account), events };
   const cells: (number | null)[] = [];
   for (let i = 0; i < FIRST_WEEKDAY; i++) cells.push(null);
   for (let d = 1; d <= DAYS_IN_MONTH; d++) cells.push(d);
@@ -233,6 +255,11 @@ export default function CalendarPage() {
                   Outlook {outlook.connected ? "· connected" : "· not connected"}
                 </div>
               </div>
+              {configured && !account && (
+                <Button size="sm" variant="outline" className="mt-3 w-full" onClick={() => signIn()}>
+                  Sign in with Microsoft
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>

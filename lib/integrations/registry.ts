@@ -85,14 +85,13 @@ export const providers: Provider[] = [
     category: "Productivity",
     icon: "🟧",
     auth: "oauth2",
-    envVars: ["MS_CLIENT_ID", "MS_CLIENT_SECRET", "MS_TENANT_ID", "MS_USER_EMAIL"],
-    authorizeUrl:
-      "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
-    scopes: ["Calendars.Read", "Mail.Read", "Files.Read.All", "User.Read"],
+    // Client-side "Sign in with Microsoft" (public SPA client) — the actual
+    // sign-in happens in Inbox / Calendar. Only a public client ID is needed.
+    envVars: ["NEXT_PUBLIC_MS_CLIENT_ID"],
+    scopes: ["Mail.Read", "Calendars.Read", "User.Read"],
     capabilities: [
       { scope: "calendar.read", label: "Outlook calendar" },
       { scope: "mail.read", label: "Outlook mail" },
-      { scope: "files.read", label: "SharePoint / OneDrive" },
     ],
     docsUrl: "https://learn.microsoft.com/en-us/graph/",
     adapter: "live",

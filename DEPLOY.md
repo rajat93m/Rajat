@@ -29,7 +29,7 @@ works with your own data.
 
 | Integration | Variables | Notes |
 |---|---|---|
-| Outlook / Microsoft 365 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_TENANT_ID`, `MS_USER_EMAIL` | Azure AD app, app-only Graph with `Mail.Read` + `Calendars.Read` and admin consent — powers Inbox email & Calendar events |
+| Outlook / Microsoft 365 | `NEXT_PUBLIC_MS_CLIENT_ID` (+ optional `NEXT_PUBLIC_MS_TENANT_ID`) | Register an Azure app as a **Single-page application** (no secret). Delegated `Mail.Read` + `Calendars.Read`. Users click "Sign in with Microsoft" in Inbox/Calendar — powers real email & events |
 | Weather | — | Works with no key (Open-Meteo) |
 
 See `.env.example` for the full list. For local development, copy it to
