@@ -9,15 +9,18 @@ import {
   Command,
   ChevronsUpDown,
   Plus,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navItems, navSections } from "@/lib/nav";
 import { useApp } from "@/components/app-store";
+import { useOutlook } from "@/components/integrations/outlook";
 import { Avatar } from "@/components/ui/avatar";
 import { personById, CURRENT_USER_ID } from "@/lib/data";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { account, signOut } = useOutlook();
   const { sidebarCollapsed, toggleSidebar, setCommandOpen, openQuickAdd } =
     useApp();
   const me = personById(CURRENT_USER_ID);
@@ -149,14 +152,25 @@ export function Sidebar() {
         </button>
 
         <div className="flex items-center gap-2">
-          <Avatar name={me.name} size="sm" />
+          <Avatar name={account?.name ?? me.name} size="sm" />
           {!sidebarCollapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium">{me.name}</p>
+              <p className="truncate text-xs font-medium">
+                {account?.name ?? me.name}
+              </p>
               <p className="truncate text-[11px] text-muted-foreground">
-                {me.role}
+                {account?.username ?? me.role}
               </p>
             </div>
+          )}
+          {!sidebarCollapsed && account && (
+            <button
+              onClick={() => signOut()}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           )}
           <button
             onClick={toggleSidebar}
