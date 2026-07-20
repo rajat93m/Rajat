@@ -8,13 +8,9 @@ import {
   Calendar,
   FileText,
   Files,
-  Contact,
   Target,
   BadgeCheck,
-  BarChart3,
-  Users,
   Sparkles,
-  Workflow,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -39,15 +35,11 @@ export const navItems: NavItem[] = [
   { label: "Documents", href: "/documents", icon: FileText, section: "Workspace" },
   { label: "Files", href: "/files", icon: Files, section: "Workspace" },
 
-  { label: "CRM", href: "/crm", icon: Contact, section: "Business" },
-  { label: "Goals", href: "/goals", icon: Target, section: "Business" },
-  { label: "Approvals", href: "/approvals", icon: BadgeCheck, badge: 3, section: "Business" },
-  { label: "Reports", href: "/reports", icon: BarChart3, section: "Business" },
-  { label: "People", href: "/people", icon: Users, section: "Business" },
+  { label: "Goals", href: "/goals", icon: Target, section: "Planning" },
+  { label: "Approvals", href: "/approvals", icon: BadgeCheck, badge: 3, section: "Planning" },
 
-  { label: "AI Assistant", href: "/ai", icon: Sparkles, section: "Intelligence" },
-  { label: "Automation", href: "/automation", icon: Workflow, section: "Intelligence" },
-  { label: "Settings", href: "/settings", icon: Settings, section: "Intelligence" },
+  { label: "AI Assistant", href: "/ai", icon: Sparkles, section: "System" },
+  { label: "Settings", href: "/settings", icon: Settings, section: "System" },
 ];
 
-export const navSections = ["Home", "Workspace", "Business", "Intelligence"] as const;
+export const navSections = ["Home", "Workspace", "Planning", "System"] as const;

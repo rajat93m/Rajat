@@ -25,20 +25,17 @@ architecture and design system for the complete vision.
 - **Quick Add creates real tasks** with lightweight natural-language parsing
   (say "urgent" → Critical, "tomorrow" → due date).
 
-### Connected — one window for the business
+### Connected — one window for your day
 - **Outlook (Microsoft 365)** — real email in your Inbox and calendar events in
   your Calendar, via Microsoft Graph (app-only). Lights up when credentials are set.
-- **Shopify** — live shop, recent orders and sales snapshot on Reports.
-- **Polar Analytics** — your e-commerce metrics alongside Shopify.
 - **Weather** — live via Open-Meteo (no key needed).
 - Every integration **fails soft**: no credentials → the view keeps working with
-  your workspace data, never an error.
+  your own data, never an error.
 
 ### Core experience
-- **Premium collapsible sidebar** (icon-only mode) with all 17 sections, grouped
-  and animated.
+- **Premium collapsible sidebar** (icon-only mode), grouped and animated.
 - **Command Palette (⌘K)** — Raycast-style, with actions, navigation and search
-  across projects, tasks, docs, people and CRM.
+  across projects, tasks and docs.
 - **Floating Quick Add** — create Task / Project / Meeting / Note / Document /
   Reminder / Voice Note from anywhere, with AI field auto-detection.
 - **Global keyboard shortcuts** — `⌘K` palette, `/` search, `N` task, `P` project,
@@ -51,23 +48,22 @@ architecture and design system for the complete vision.
 ### Screens
 | Section | Highlights |
 |---|---|
-| **Dashboard** | AI Morning Brief, KPIs, priorities, overdue, waiting-for, schedule, pinned, recent files, activity, business-health chart, weather |
-| **Projects** | Board / List / Table views; rich **project detail** with Overview, Objectives, Timeline, Milestones, Risks, Budget, Meetings, Docs, Team, AI summary |
-| **Tasks** | Kanban / List / Table, priorities, subtasks, AI suggestions |
+| **Dashboard** | AI Morning Brief, personal KPIs, today's priorities, overdue, waiting-for, schedule, **Quick Notes**, pinned, recent files, activity, weather |
 | **My Work** | Today/Week/Waiting/Completed, focus timer, productivity score, daily goal |
-| **Inbox** | Grouped, actionable notifications (snooze/mute/read) |
+| **Tasks** | Kanban / List / Table, priorities, subtasks — create, edit, complete, persist |
+| **Projects** | Board / List / Table views; rich **project detail** with Overview, Objectives, Timeline, Milestones, Risks, Budget, Meetings, Docs, Team, AI summary |
 | **Meetings** | Agenda, attendees, AI summary, auto-created action items, decisions |
-| **Calendar** | Month grid with events, agenda rail, Google/Outlook sync UI |
-| **Documents** | Notion-style block editor preview with AI writing |
+| **Calendar** | Month grid with tasks + meetings, agenda rail, live Outlook events |
+| **Documents** | Notion-style block editor with AI writing |
 | **Files** | Grid/list repository with search, filters, versions |
-| **CRM** | Pipeline board + accounts table, companies/contacts/deals |
-| **Goals** | Company/Department/Personal OKRs with AI progress analysis |
-| **Approvals** | Approve/reject workflow across budgets, hiring, travel, invoices |
-| **People** | Profiles, workload, capacity, performance, availability |
-| **Reports** | Revenue, distribution, workload, burn-down, project health charts |
+| **Inbox** | Grouped, actionable notifications + live Outlook email |
+| **Goals** | OKRs with progress tracking and AI analysis |
+| **Approvals** | Approve/reject workflow for budgets, purchases, travel, invoices |
 | **AI Assistant** | Interactive chat with context-aware, workspace-grounded answers |
-| **Automation** | Visual when → then workflow builder with live toggles |
-| **Settings** | Theme, accent, notifications, integrations (23), keyboard, AI prefs |
+| **Settings** | Theme, accent, notifications, integrations, keyboard shortcuts, AI prefs |
+
+Focused on personal day-to-day operations — team/business modules (CRM, People,
+Reports, Automation) were intentionally removed to keep it a clean personal OS.
 
 ## 🏗 Architecture
 

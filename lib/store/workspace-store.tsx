@@ -13,6 +13,13 @@ import { tasks as seedTasks, CURRENT_USER_ID } from "@/lib/data";
 // ---------------------------------------------------------------------------
 
 const STORAGE_KEY = "nucleus.tasks.v2";
+const NOTES_KEY = "nucleus.notes.v1";
+
+export interface Note {
+  id: string;
+  text: string;
+  updatedAt: number;
+}
 
 function genId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -46,6 +53,11 @@ interface WorkspaceState {
   openTask: (id: string) => void;
   closeTask: () => void;
   resetToSeed: () => void;
+  // Quick notes
+  notes: Note[];
+  addNote: (text: string) => void;
+  updateNote: (id: string, text: string) => void;
+  deleteNote: (id: string) => void;
 }
 
 const WorkspaceContext = React.createContext<WorkspaceState | null>(null);
@@ -62,6 +74,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // Start from seed so server and first client render match (no hydration
   // mismatch); then load persisted data after mount.
   const [tasks, setTasks] = React.useState<Task[]>(seedTasks);
+  const [notes, setNotes] = React.useState<Note[]>([]);
   const [hydrated, setHydrated] = React.useState(false);
   const [openTaskId, setOpenTaskId] = React.useState<string | null>(null);
 
@@ -71,6 +84,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as Task[];
         if (Array.isArray(parsed)) setTasks(parsed);
+      }
+      const rawNotes = localStorage.getItem(NOTES_KEY);
+      if (rawNotes) {
+        const parsed = JSON.parse(rawNotes) as Note[];
+        if (Array.isArray(parsed)) setNotes(parsed);
       }
     } catch {
       /* ignore corrupt storage */
@@ -86,6 +104,30 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       /* storage full / unavailable */
     }
   }, [tasks, hydrated]);
+
+  React.useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    } catch {
+      /* storage full / unavailable */
+    }
+  }, [notes, hydrated]);
+
+  const addNote = React.useCallback((text: string) => {
+    setNotes((prev) => [
+      { id: `n_${Date.now()}`, text, updatedAt: Date.now() },
+      ...prev,
+    ]);
+  }, []);
+  const updateNote = React.useCallback((id: string, text: string) => {
+    setNotes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, text, updatedAt: Date.now() } : n))
+    );
+  }, []);
+  const deleteNote = React.useCallback((id: string) => {
+    setNotes((prev) => prev.filter((n) => n.id !== id));
+  }, []);
 
   const addTask = React.useCallback((input: NewTaskInput): Task => {
     const task: Task = {
@@ -168,6 +210,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     openTask: setOpenTaskId,
     closeTask: () => setOpenTaskId(null),
     resetToSeed,
+    notes,
+    addNote,
+    updateNote,
+    deleteNote,
   };
 
   return (

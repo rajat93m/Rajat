@@ -27,12 +27,10 @@ import {
   HealthBadge,
   ProjectStatusBadge,
 } from "@/components/shared/status";
-import { AreaTrend } from "@/components/charts";
 import { WeatherWidget } from "@/components/dashboard/weather";
+import { QuickNotes } from "@/components/dashboard/quick-notes";
 import {
   morningBrief,
-  businessKpis,
-  revenueTrend,
   projects,
   meetings,
   docs,
@@ -78,6 +76,14 @@ export default function DashboardPage() {
     (p) => (p.priority === "critical" || p.priority === "high") && p.status === "active"
   );
   const todayMeetings = meetings.filter((m) => m.start.startsWith("2026-07-16"));
+
+  // Personal, task-driven KPIs.
+  const personalKpis = [
+    { label: "Open tasks", value: String(open.length) },
+    { label: "Critical", value: String(open.filter((t) => t.priority === "critical").length) },
+    { label: "In progress", value: String(tasks.filter((t) => t.status === "in_progress").length) },
+    { label: "Completed", value: String(tasks.filter((t) => t.status === "done").length) },
+  ];
 
   return (
     <div className="space-y-5">
@@ -160,28 +166,15 @@ export default function DashboardPage() {
         </Card>
       </motion.div>
 
-      {/* ---- KPI row ---- */}
+      {/* ---- KPI row (personal, task-driven) ---- */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {businessKpis.map((k, i) => (
+        {personalKpis.map((k, i) => (
           <motion.div key={k.label} variants={fade} custom={i + 1} initial="hidden" animate="show">
             <Card className="transition-colors hover:border-primary/30">
               <CardContent className="p-4">
                 <p className="text-xs font-medium text-muted-foreground">{k.label}</p>
                 <div className="mt-1.5 flex items-end justify-between">
                   <span className="text-2xl font-semibold tracking-tight">{k.value}</span>
-                  <span
-                    className={cn(
-                      "flex items-center gap-0.5 text-xs font-medium",
-                      k.positive ? "text-success" : "text-destructive"
-                    )}
-                  >
-                    {k.positive ? (
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    ) : (
-                      <ArrowDownRight className="h-3.5 w-3.5" />
-                    )}
-                    {Math.abs(k.delta)}%
-                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -254,16 +247,8 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          {/* Business health chart */}
-          <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-base">Business Health · Revenue</CardTitle>
-              <span className="text-xs text-muted-foreground">Actual vs target ($M)</span>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <AreaTrend data={revenueTrend} dataKey="revenue" secondKey="target" />
-            </CardContent>
-          </Card>
+          {/* Quick notes — jot & refer back daily */}
+          <QuickNotes />
 
           {/* High priority projects */}
           <Card>

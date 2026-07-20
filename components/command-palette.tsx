@@ -10,8 +10,6 @@ import {
   Video,
   FileText,
   Sparkles,
-  Workflow,
-  BarChart3,
   Search,
   CornerDownLeft,
   ArrowRight,
@@ -19,7 +17,7 @@ import {
 import { useApp } from "@/components/app-store";
 import { useWorkspace } from "@/lib/store/workspace-store";
 import { navItems } from "@/lib/nav";
-import { projects, docs, people, companies } from "@/lib/data";
+import { projects, docs } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 export function CommandPalette() {
@@ -98,12 +96,6 @@ export function CommandPalette() {
                   <Item onSelect={() => go("/ai")} icon={Sparkles}>
                     Ask AI Assistant
                   </Item>
-                  <Item onSelect={() => go("/automation")} icon={Workflow}>
-                    Run Automation
-                  </Item>
-                  <Item onSelect={() => go("/reports")} icon={BarChart3}>
-                    Generate Report
-                  </Item>
                 </Command.Group>
 
                 <Command.Group heading="Go to">
@@ -146,25 +138,6 @@ export function CommandPalette() {
                     <Item key={d.id} onSelect={() => go("/documents")}>
                       <span>{d.icon}</span>
                       <span className="truncate">{d.title}</span>
-                    </Item>
-                  ))}
-                </Command.Group>
-
-                <Command.Group heading="People & CRM">
-                  {people.slice(0, 4).map((p) => (
-                    <Item key={p.id} onSelect={() => go("/people")}>
-                      <span className="truncate">{p.name}</span>
-                      <span className="ml-auto text-xs text-muted-foreground">
-                        {p.role}
-                      </span>
-                    </Item>
-                  ))}
-                  {companies.slice(0, 3).map((c) => (
-                    <Item key={c.id} onSelect={() => go("/crm")}>
-                      <span className="truncate">{c.name}</span>
-                      <span className="ml-auto text-xs capitalize text-muted-foreground">
-                        {c.type}
-                      </span>
                     </Item>
                   ))}
                 </Command.Group>

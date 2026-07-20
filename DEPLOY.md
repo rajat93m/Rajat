@@ -29,9 +29,7 @@ works with your own data.
 
 | Integration | Variables | Notes |
 |---|---|---|
-| Outlook / Microsoft 365 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_TENANT_ID`, `MS_USER_EMAIL` | Azure AD app, app-only Graph with `Mail.Read` + `Calendars.Read` and admin consent |
-| Shopify | `SHOPIFY_SHOP`, `SHOPIFY_ADMIN_TOKEN` | Custom app Admin API token |
-| Polar Analytics | `POLAR_API_KEY`, `POLAR_API_URL` | Metrics endpoint returning `{ metrics: [...] }` |
+| Outlook / Microsoft 365 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_TENANT_ID`, `MS_USER_EMAIL` | Azure AD app, app-only Graph with `Mail.Read` + `Calendars.Read` and admin consent — powers Inbox email & Calendar events |
 | Weather | — | Works with no key (Open-Meteo) |
 
 See `.env.example` for the full list. For local development, copy it to
