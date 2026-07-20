@@ -21,8 +21,16 @@ import type {
 // ---------------------------------------------------------------------------
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_MS_CLIENT_ID ?? "";
+// Default to "organizations" so a MULTI-TENANT app (registered in any tenant you
+// control) accepts work/school accounts — including @zafco.com — without the
+// app having to live in the Zafco tenant.
 const TENANT = process.env.NEXT_PUBLIC_MS_TENANT_ID || "organizations";
-export const GRAPH_SCOPES = ["User.Read", "Mail.Read", "Calendars.Read"];
+
+// Sign-in asks for the minimum (least likely to require admin consent).
+export const LOGIN_SCOPES = ["User.Read"];
+// Mail/calendar are requested separately, only when those tabs are opened
+// (incremental consent) — so a data-permission wall never blocks login itself.
+export const DATA_SCOPES = ["Mail.Read", "Calendars.Read"];
 
 interface OutlookState {
   configured: boolean;
@@ -30,7 +38,7 @@ interface OutlookState {
   account: AccountInfo | null;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
-  getToken: () => Promise<string | null>;
+  getToken: (scopes?: string[]) => Promise<string | null>;
 }
 
 const OutlookContext = React.createContext<OutlookState | null>(null);
@@ -78,7 +86,7 @@ export function OutlookProvider({ children }: { children: React.ReactNode }) {
   const signIn = React.useCallback(async () => {
     const pca = pcaRef.current;
     if (!pca) return;
-    const result = await pca.loginPopup({ scopes: GRAPH_SCOPES });
+    const result = await pca.loginPopup({ scopes: LOGIN_SCOPES });
     if (result.account) {
       pca.setActiveAccount(result.account);
       setAccount(result.account);
@@ -95,21 +103,24 @@ export function OutlookProvider({ children }: { children: React.ReactNode }) {
     setAccount(null);
   }, [account]);
 
-  const getToken = React.useCallback(async (): Promise<string | null> => {
-    const pca = pcaRef.current;
-    if (!pca || !account) return null;
-    try {
-      const res = await pca.acquireTokenSilent({ account, scopes: GRAPH_SCOPES });
-      return res.accessToken;
-    } catch {
+  const getToken = React.useCallback(
+    async (scopes: string[] = DATA_SCOPES): Promise<string | null> => {
+      const pca = pcaRef.current;
+      if (!pca || !account) return null;
       try {
-        const res = await pca.acquireTokenPopup({ scopes: GRAPH_SCOPES });
+        const res = await pca.acquireTokenSilent({ account, scopes });
         return res.accessToken;
       } catch {
-        return null;
+        try {
+          const res = await pca.acquireTokenPopup({ scopes });
+          return res.accessToken;
+        } catch {
+          return null;
+        }
       }
-    }
-  }, [account]);
+    },
+    [account]
+  );
 
   const value: OutlookState = {
     configured: Boolean(CLIENT_ID),
