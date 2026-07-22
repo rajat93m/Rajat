@@ -61,9 +61,7 @@ export function LoginScreen() {
   const withMicrosoft = async () => {
     setError(null);
     if (!configured) {
-      setError(
-        "Microsoft sign-in isn't connected yet — add your Azure app Client ID (NEXT_PUBLIC_MS_CLIENT_ID)."
-      );
+      setError("Microsoft sign-in is being set up. For now, use your email and password below.");
       return;
     }
     setBusy("ms");

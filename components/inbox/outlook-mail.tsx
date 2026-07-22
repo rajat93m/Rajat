@@ -152,10 +152,12 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function SetupHint() {
   return (
-    <div className="px-4 py-6 text-sm text-muted-foreground">
-      Outlook isn&apos;t configured yet. Add your Azure app&apos;s{" "}
-      <code className="rounded bg-secondary px-1 text-xs">NEXT_PUBLIC_MS_CLIENT_ID</code>{" "}
-      in Vercel to enable “Sign in with Microsoft”.
+    <div className="flex flex-col items-center gap-1 px-4 py-8 text-center">
+      <p className="text-sm font-medium">Outlook email — coming soon</p>
+      <p className="text-xs text-muted-foreground">
+        Connect Microsoft to see your inbox here. Optional — everything else
+        works without it.
+      </p>
     </div>
   );
 }
