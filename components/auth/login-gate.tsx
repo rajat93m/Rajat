@@ -2,27 +2,40 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck, Mail, Lock } from "lucide-react";
 import { useOutlook } from "@/components/integrations/outlook";
 
 // ---------------------------------------------------------------------------
-// App-level Microsoft SSO gate.
+// App login gate.
 //
-// When Microsoft sign-in is configured (NEXT_PUBLIC_MS_CLIENT_ID set), the whole
-// app sits behind "Sign in with Microsoft" — the same session that powers
-// Outlook mail/calendar also authenticates access to Nucleus.
-//
-// When it is NOT configured, the gate is a no-op so you're never locked out
-// before the Azure app registration exists.
+// The gate turns ON when a login method is configured — either Microsoft
+// (NEXT_PUBLIC_MS_CLIENT_ID) or email/password (APP_PASSWORD). Access is granted
+// by a valid password session (httpOnly cookie) OR a Microsoft sign-in. When
+// nothing is configured the gate is a no-op, so you're never locked out.
 // ---------------------------------------------------------------------------
+
+interface SessionInfo {
+  gateEnabled: boolean;
+  authed: boolean;
+}
+
 export function LoginGate({ children }: { children: React.ReactNode }) {
-  const { configured, ready, account } = useOutlook();
+  const { account } = useOutlook();
+  const [session, setSession] = React.useState<SessionInfo | null>(null);
 
-  // Not configured → app stays open (local tasks/notes still work).
-  if (!configured) return <>{children}</>;
+  React.useEffect(() => {
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) =>
+        setSession({
+          gateEnabled: Boolean(d.microsoftConfigured || d.passwordConfigured),
+          authed: Boolean(d.authed),
+        })
+      )
+      .catch(() => setSession({ gateEnabled: false, authed: false }));
+  }, []);
 
-  // MSAL still initializing.
-  if (!ready) {
+  if (!session) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -30,37 +43,64 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Configured + initialized but not signed in → show the login screen.
-  if (!account) return <LoginScreen />;
+  if (!session.gateEnabled) return <>{children}</>;
+
+  const allowed = session.authed || Boolean(account);
+  if (!allowed) return <LoginScreen />;
 
   return <>{children}</>;
 }
 
 export function LoginScreen() {
   const { configured, signIn } = useOutlook();
-  const [busy, setBusy] = React.useState(false);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [busy, setBusy] = React.useState<null | "ms" | "pw">(null);
   const [error, setError] = React.useState<string | null>(null);
 
-  const handle = async () => {
+  const withMicrosoft = async () => {
+    setError(null);
     if (!configured) {
       setError(
-        "Microsoft sign-in isn't connected yet. Add your Azure app's Client ID (NEXT_PUBLIC_MS_CLIENT_ID) to finish setup."
+        "Microsoft sign-in isn't connected yet — add your Azure app Client ID (NEXT_PUBLIC_MS_CLIENT_ID)."
       );
       return;
     }
-    setBusy(true);
-    setError(null);
+    setBusy("ms");
     try {
       await signIn();
     } catch {
-      setError("Sign-in was cancelled or blocked. Please try again.");
+      setError("Microsoft sign-in was cancelled or blocked.");
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const withPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy("pw");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        window.location.href = "/dashboard";
+      } else {
+        setError(data.error ?? "Sign-in failed.");
+        setBusy(null);
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setBusy(null);
     }
   };
 
   return (
-    <div className="relative flex h-screen items-center justify-center overflow-hidden bg-background px-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
       <div className="bg-grid absolute inset-0 opacity-[0.35]" />
       <div
         className="absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full opacity-30 blur-3xl"
@@ -70,34 +110,78 @@ export function LoginScreen() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="relative w-full max-w-sm rounded-2xl border border-border bg-card/80 p-8 text-center shadow-2xl backdrop-blur-xl"
+        className="relative w-full max-w-sm rounded-2xl border border-border bg-card/85 p-8 shadow-2xl backdrop-blur-xl"
       >
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-fuchsia-500 text-xl font-bold text-white shadow-lg shadow-primary/30">
-          N
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-fuchsia-500 text-xl font-bold text-white shadow-lg shadow-primary/30">
+            N
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight">Sign in to continue</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Welcome back to Nucleus</p>
         </div>
-        <h1 className="text-xl font-semibold tracking-tight">Welcome to Nucleus</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Your operating system for the day-to-day. Sign in to continue.
-        </p>
 
+        {/* Continue with Microsoft */}
         <button
-          onClick={handle}
-          disabled={busy}
-          className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary/60 disabled:opacity-60"
+          onClick={withMicrosoft}
+          disabled={busy !== null}
+          className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary/60 disabled:opacity-60"
         >
-          {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <MicrosoftLogo />
-          )}
-          Sign in with Microsoft
+          {busy === "ms" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MicrosoftLogo />}
+          Continue with Microsoft
         </button>
 
-        {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+        {/* OR divider */}
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs font-medium text-muted-foreground">OR</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        {/* Email + password */}
+        <form onSubmit={withPassword} className="space-y-3">
+          <div>
+            <label className="mb-1.5 block text-sm font-medium">Email</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                className="h-11 w-full rounded-xl border border-input bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                className="h-11 w-full rounded-xl border border-input bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          </div>
+
+          {error && <p className="text-xs text-destructive">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={busy !== null || !password}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-medium text-primary-foreground transition-all hover:brightness-110 disabled:opacity-50"
+          >
+            {busy === "pw" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign in"}
+          </button>
+        </form>
 
         <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Secured by your organization&apos;s Microsoft account
+          Secured sign-in for your Nucleus workspace
         </p>
       </motion.div>
     </div>

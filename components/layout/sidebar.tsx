@@ -21,6 +21,20 @@ import { personById, CURRENT_USER_ID } from "@/lib/data";
 export function Sidebar() {
   const pathname = usePathname();
   const { account, signOut } = useOutlook();
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch {
+      /* ignore */
+    }
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* ignore */
+    }
+    window.location.href = "/login";
+  };
   const { sidebarCollapsed, toggleSidebar, setCommandOpen, openQuickAdd } =
     useApp();
   const me = personById(CURRENT_USER_ID);
@@ -163,9 +177,9 @@ export function Sidebar() {
               </p>
             </div>
           )}
-          {!sidebarCollapsed && account && (
+          {!sidebarCollapsed && (
             <button
-              onClick={() => signOut()}
+              onClick={handleLogout}
               className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
               title="Sign out"
             >
