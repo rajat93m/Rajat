@@ -36,12 +36,18 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function LoginScreen() {
-  const { signIn } = useOutlook();
+export function LoginScreen() {
+  const { configured, signIn } = useOutlook();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const handle = async () => {
+    if (!configured) {
+      setError(
+        "Microsoft sign-in isn't connected yet. Add your Azure app's Client ID (NEXT_PUBLIC_MS_CLIENT_ID) to finish setup."
+      );
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

@@ -3,7 +3,6 @@ import { Topbar, MobileNav } from "@/components/layout/topbar";
 import { CommandPalette } from "@/components/command-palette";
 import { QuickAddButton, QuickAddModal } from "@/components/quick-add";
 import { TaskDrawer } from "@/components/task-drawer";
-import { OutlookProvider } from "@/components/integrations/outlook";
 import { LoginGate } from "@/components/auth/login-gate";
 
 export default function AppLayout({
@@ -12,8 +11,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <OutlookProvider>
-      <LoginGate>
+    <LoginGate>
       <div className="flex h-screen overflow-hidden bg-background">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -32,7 +30,6 @@ export default function AppLayout({
         <QuickAddModal />
         <TaskDrawer />
       </div>
-      </LoginGate>
-    </OutlookProvider>
+    </LoginGate>
   );
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "@/components/app-store";
 import { WorkspaceProvider } from "@/lib/store/workspace-store";
+import { OutlookProvider } from "@/components/integrations/outlook";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -54,7 +55,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AppProvider>
-            <WorkspaceProvider>{children}</WorkspaceProvider>
+            <WorkspaceProvider>
+              <OutlookProvider>{children}</OutlookProvider>
+            </WorkspaceProvider>
           </AppProvider>
         </ThemeProvider>
       </body>
