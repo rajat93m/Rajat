@@ -277,10 +277,10 @@ function HomeScreen() {
           </div>
 
           <p className="mt-4 text-sm text-neutral-500">Total balance</p>
-          <p className="text-3xl font-bold text-neutral-900">-AED 11,234.26</p>
+          <p className="text-3xl font-bold text-neutral-900">AED 104,080.40</p>
 
           <div className="mt-4 border-t border-neutral-100 pt-4">
-            <Row label="SPECIAL CURRENT ACCOUNT" value="-AED 11,234.27" />
+            <Row label="SPECIAL CURRENT ACCOUNT" value="AED 104,080.39" />
             <Row label="PLUSSAVER" value="AED 0.01" className="mt-3" />
           </div>
 
@@ -478,7 +478,7 @@ function TransferDetailsScreen({
             </div>
           </div>
           <p className="mt-2 text-sm text-neutral-500">
-            Account Balance <span className="text-neutral-700">-AED 11,234.27</span>
+            Account Balance <span className="text-neutral-700">AED 104,080.39</span>
           </p>
         </div>
 
